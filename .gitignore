@@ -1,0 +1,13 @@
+# secrets — NEVER commit
+.gemini_api_key
+*.key
+.env
+.env.*
+
+# local artifacts
+__pycache__/
+*.pyc
+.DS_Store
+demo/*.mp4
+demo/*.webm
+demo/*.mov

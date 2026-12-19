@@ -1,0 +1,12 @@
+# Hidden Best Price — Engineering Decisions
+
+1. **Gemini extracts, never calculates.** Gemini 3.5 Flash turns messy offer text and shopper queries into strict JSON (responseSchema + temperature 0). All money math runs in a deterministic Python pricing engine, so a hallucination cannot change a price. Cap, min-spend, exclusions, eligibility and caps are re-checked by code.
+2. **Cashback is not an instant discount.** Cashback is held out of `payable_now` and reported separately as `effective_price = payable_now − cashback`, preventing the classic "double-counting" that makes misleading comparisons.
+3. **Uncertain extraction is flagged, not invented.** Fields the text does not state default to 0 / empty / false. `confidence` is surfaced per offer, and offers are marked "sample feed, illustrative" until confirmed at checkout.
+4. **Prompt-injection defense.** Offer text and queries are wrapped as untrusted data with explicit instructions to ignore embedded commands; the schema forbids out-of-range types; the eval set includes injection attempts (E16, E17) and the engine clamps discounts to the listed price.
+5. **Zero-dependency server.** `app.py` uses only the Python standard library (`http.server`, `urllib`) so it runs anywhere — local, Cloud Run, or a container — with just a Gemini API key. No requirements.txt needed.
+6. **Extraction cache.** Successful Gemini extractions are cached on disk (`data/extract_cache.json`, keyed by text hash) so demos are fast and repeatable while every *new* text still calls Gemini live.
+7. **Product matching is lexical, not generative.** Query → Gemini parsing → token-overlap matching against the catalogue. Predictable and debuggable; a vector/embeddings matcher would be the next step at scale.
+8. **Context-driven personalization.** Bank, card type, payment method, new-user and exchange toggles are explicit in the UI and pass to the engine; no personal data is stored or sent to Gemini.
+9. **Sample feed, pluggable by design.** `data/offers.json` is a labelled illustrative feed for 5 retailers; the connector boundary is one function so permitted retailer/affiliate feeds can replace it.
+10. **What we would do next.** Live permitted offer feeds, embeddings-based product matching (Gemini embeddings), Google Search grounding for offer-freshness verification, Cloud Run + Firebase Hosting deployment, and a gold-label evaluation set expanded to 100+ offer docs.

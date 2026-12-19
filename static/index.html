@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Best Price — real best deal, not just the lowest listed price</title>
+<style>
+  :root { --bg:#0b1020; --card:#141a2e; --card2:#1b2340; --ink:#e8ecf8; --dim:#9aa6c4; --acc:#5b8cff; --good:#1fbf75; --warn:#f5a623; --bad:#ff5c6c; --line:#26304f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: radial-gradient(1200px 600px at 20% -10%, #1c2a5a 0%, var(--bg) 55%); color: var(--ink); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom: 18px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #5b8cff, #a05bff); display:grid; place-items:center; font-weight:800; font-size:20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.2px; }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.g { background: rgba(31,191,117,.15); color: var(--good); border:1px solid rgba(31,191,117,.35); }
+  .badge.w { background: rgba(245,166,35,.15); color: var(--warn); border:1px solid rgba(245,166,35,.35); }
+  .badge.b { background: rgba(91,140,255,.15); color: var(--acc); border:1px solid rgba(91,140,255,.35); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 14px; }
+  .row { display:flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display:block; font-size: 11px; color: var(--dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+  input[type=text], select, textarea { background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: var(--acc); }
+  #q { flex: 1 1 320px; font-size: 15px; }
+  button { background: linear-gradient(135deg, #5b8cff, #7a5cff); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.ghost { background: var(--card2); border: 1px solid var(--line); font-weight: 500; }
+  .chips { display:flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--dim); cursor: pointer; }
+  .chip:hover { color: var(--ink); border-color: var(--acc); }
+  .meta { color: var(--dim); font-size: 12.5px; margin-top: 10px; }
+  .headline { font-size: 17px; font-weight: 650; margin: 14px 0 4px; }
+  .cards { display: grid; gap: 12px; margin-top: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card.win { border-color: rgba(31,191,117,.6); box-shadow: 0 0 0 1px rgba(31,191,117,.25) inset, 0 8px 30px rgba(31,191,117,.08); }
+  .card.no { opacity: .78; }
+  .ctop { display:flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .ret { font-size: 16px; font-weight: 700; }
+  .price { font-size: 22px; font-weight: 800; }
+  .strike { color: var(--dim); text-decoration: line-through; font-size: 13px; margin-left: 6px; font-weight: 400; }
+  .save { color: var(--good); font-weight: 600; font-size: 13px; }
+  .offer { margin-top: 10px; font-size: 13.5px; color: var(--ink); }
+  .steps { margin: 8px 0 0; padding-left: 18px; color: var(--dim); font-size: 12.5px; line-height: 1.55; }
+  .reasons { margin: 8px 0 0; padding-left: 18px; color: var(--bad); font-size: 12.5px; line-height: 1.55; }
+  .fine { color: var(--dim); font-size: 11.5px; margin-top: 10px; }
+  a.buy { color: var(--acc); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  pre { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 12px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
+  .foot { color: var(--dim); font-size: 12px; margin-top: 30px; line-height: 1.6; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { color: var(--bad); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">₹</div>
+    <div>
+      <h1>Hidden Best Price</h1>
+      <div class="sub">Find the real best deal — after coupons, bank offers, vouchers &amp; cashback. Gemini reads the fine print; a deterministic engine does the math.</div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="row">
+      <div style="flex:1 1 320px;">
+        <label for="q">What are you buying?</label>
+        <input type="text" id="q" placeholder="e.g. iPhone 17 256 GB black, cheapest with HDFC credit card" value="iPhone 17 256 GB">
+      </div>
+      <div>
+        <label for="bank">Your bank</label>
+        <select id="bank">
+          <option value="none">None</option>
+          <option value="hdfc">HDFC</option>
+          <option value="sbi">SBI</option>
+          <option value="icici">ICICI</option>
+          <option value="axis">Axis</option>
+        </select>
+      </div>
+      <div>
+        <label for="card">Card type</label>
+        <select id="card">
+          <option value="none">None</option>
+          <option value="credit">Credit</option>
+          <option value="debit">Debit</option>
+        </select>
+      </div>
+      <div>
+        <label for="payment">Payment</label>
+        <select id="payment">
+          <option value="any">Any</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="wallet">Wallet</option>
+        </select>
+      </div>
+      <div>
+        <label for="new_user">New user?</label>
+        <select id="new_user">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div>
+        <label for="exchange">Exchange?</label>
+        <select id="exchange">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <button id="go">Find best price</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:650; font-size:15px;">Offer Lab — Gemini structured extraction</div>
+        <div class="meta" style="margin-top:2px;">Paste any messy offer text. Gemini returns schema-validated conditions; anything it cannot read is left zero/empty, never invented.</div>
+      </div>
+    </div>
+    <textarea id="labtext" rows="3" style="width:100%; margin-top:10px;" placeholder="e.g. Get 10% instant discount up to Rs 2500 on SBI Credit Cards on minimum spend of Rs 20000. Not applicable on Apple products. Cannot be clubbed with other offers."></textarea>
+    <div style="margin-top:10px;"><button id="labgo">Extract structured offer</button></div>
+    <div id="labout"></div>
+  </div>
+
+  <div class="foot">
+    <b>How it works:</b> Gemini (gemini-3.5-flash) parses your query and extracts structured offer conditions from unstructured retailer offer text → a deterministic pricing engine checks eligibility against your context, applies caps/min-spend/exclusions, keeps cashback separate from payable-now, and ranks the effective price.<br>
+    Prototype data is a labelled, illustrative sample feed (Amazon, Flipkart, Croma, Reliance Digital, Paytm) — every price is timestamped and marked illustrative until confirmed at checkout. Effective price can vary by account, city and offer T&amp;C.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const examples = [
+  ['iPhone 17 256 GB', {init:'q', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'0'}],
+  ['Sony WH-1000XM5 headphones', {init:'q', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'1'}],
+  ['Samsung Galaxy S25 256 GB', {init:'q', bank:'sbi', card:'credit', payment:'any', new_user:'1', exchange:'0'}],
+  ['LG 55 inch 4K smart TV', {init:'q', bank:'none', card:'none', payment:'upi', new_user:'0', exchange:'1'}],
+];
+function setCtx(o){ $('q').value=o.init; ['bank','card','payment','new_user','exchange'].forEach(k=>{ if(o[k]!==undefined) $(k).value=o[k]; }); }
+const chips = $('chips');
+examples.forEach(([label, ctx]) => {
+  const c = document.createElement('span'); c.className='chip'; c.textContent = label;
+  c.onclick = () => { setCtx(ctx); runSearch(); };
+  chips.appendChild(c);
+});
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+async function runSearch(){
+  const q = $('q').value.trim();
+  if(!q) return;
+  $('go').disabled = true; $('go').innerHTML = '<span class="spinner"></span>Reading offers…';
+  $('out').innerHTML = '<div class="panel"><div class="meta"><span class="spinner"></span>Gemini is understanding your query and reading offer fine print…</div></div>';
+  const p = new URLSearchParams({ q, bank: $('bank').value, card: $('card').value, payment: $('payment').value, new_user: $('new_user').value, exchange: $('exchange').value });
+  try {
+    const r = await fetch('/api/search?' + p.toString());
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    render(d);
+  } catch(e) {
+    $('out').innerHTML = '<div class="panel"><div class="err">Could not search: ' + esc(e.message) + '</div></div>';
+  } finally {
+    $('go').disabled = false; $('go').textContent = 'Find best price';
+  }
+}
+
+function render(d){
+  const ctx = d.context;
+  $('meta').innerHTML = `Matched: <b>${esc(d.matched_product.name)}</b> · query confidence: ${esc(d.parsed_query.confidence || 'n/a')} · context: bank=${esc(ctx.bank)} card=${esc(ctx.card)} payment=${esc(ctx.payment)} new_user=${ctx.new_user?'yes':'no'} exchange=${ctx.exchange?'yes':'no'} · <span class="badge b">${esc(d.model)}</span>`;
+  let html = `<div class="headline">${esc(d.headline)}</div>`;
+  html += `<div class="meta">Generated ${esc(d.generated_at)} · sample feed, illustrative prices</div><div class="cards">`;
+  for(const r of d.results){
+    const cls = r.is_winner ? 'card win' : (r.eligible ? 'card' : 'card no');
+    const badge = r.is_winner ? '<span class="badge g">BEST EFFECTIVE PRICE</span>' : (r.eligible ? '<span class="badge b">ELIGIBLE</span>' : '<span class="badge w">NOT APPLICABLE</span>');
+    html += `<div class="${cls}">
+      <div class="ctop">
+        <div><span class="ret">${esc(r.retailer)}</span> &nbsp; ${badge}</div>
+        <div><span class="price">${fmt(r.effective_price)}</span><span class="strike">${fmt(r.listed_price)}</span></div>
+      </div>
+      <div class="offer"><b>${esc(r.summary)}</b></div>`;
+    if(r.eligible){
+      html += `<div class="save" style="margin-top:6px;">You pay now ${fmt(r.payable_now)}${r.cashback ? ` · plus ${fmt(r.cashback)} cashback later` : ''} · total saving ${fmt(r.total_saving)}</div>`;
+      if(r.breakdown.length) html += `<ul class="steps">${r.breakdown.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    } else {
+      html += `<ul class="reasons">${r.reasons_not_applied.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    }
+    const okChecks = r.checks.map(c => `<span style="color:${c.ok?'var(--good)':'var(--bad)'}">${c.ok?'✓':'✗'} ${esc(c.check)}</span>`).join(' · ');
+    html += `<div class="fine">${okChecks}<br>Confidence: ${esc(r.confidence)}${r.valid_until ? ' · valid until ' + esc(r.valid_until) : ''} · source: ${esc(r.source_updated)} · <a class="buy" href="${esc(r.url)}" target="_blank" rel="noopener">Go to ${esc(r.retailer)} ↗</a></div>
+      <div class="fine">Original offer text: “${esc(r.raw_offer_text)}”</div>
+    </div>`;
+  }
+  html += '</div>';
+  $('out').innerHTML = html;
+}
+
+$('go').onclick = runSearch;
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter') runSearch(); });
+
+$('labgo').onclick = async () => {
+  const text = $('labtext').value.trim();
+  if(!text) return;
+  $('labgo').disabled = true; $('labgo').innerHTML = '<span class="spinner"></span>Extracting…';
+  $('labout').innerHTML = '';
+  try {
+    const r = await fetch('/api/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    $('labout').innerHTML = '<div class="grid2">' + Object.entries(d.extraction).map(([k,v]) =>
+      `<div style="background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;"><div style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;">${esc(k)}</div><div style="font-size:14px;margin-top:3px;">${esc(Array.isArray(v)? (v.length?v.join(', '):'—') : (v === '' || v === 0 || v === false ? '—' : v))}</div></div>`).join('') + '</div>'
+      + '<pre>' + esc(JSON.stringify(d.extraction, null, 2)) + '</pre>';
+  } catch(e) {
+    $('labout').innerHTML = '<div class="err">Extraction failed: ' + esc(e.message) + '</div>';
+  } finally {
+    $('labgo').disabled = false; $('labgo').textContent = 'Extract structured offer';
+  }
+};
+
+setCtx(examples[0][1]);
+</script>
+</body>
+</html>

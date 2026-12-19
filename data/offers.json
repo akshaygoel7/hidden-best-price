@@ -1,0 +1,30 @@
+{
+  "products": [
+    {"id": "iphone17-256", "name": "Apple iPhone 17 256 GB (Black)", "category": "smartphone", "aliases": ["iphone 17", "iphone 17 256gb", "iphone17"]},
+    {"id": "sony-xm5", "name": "Sony WH-1000XM5 Wireless Noise Cancelling Headphones", "category": "headphones", "aliases": ["sony wh-1000xm5", "sony xm5", "wh1000xm5"]},
+    {"id": "galaxy-s25", "name": "Samsung Galaxy S25 256 GB (Navy)", "category": "smartphone", "aliases": ["samsung galaxy s25", "galaxy s25", "s25 256gb"]},
+    {"id": "lg-55-4k", "name": "LG 55 Inch 4K Ultra HD Smart LED TV", "category": "television", "aliases": ["lg 55 tv", "lg 55 inch 4k tv", "lg 4k smart tv"]}
+  ],
+  "offers": [
+    {"id": "amz-a1", "product_id": "iphone17-256", "retailer": "Amazon", "listed_price": 79900, "url": "https://www.amazon.in/s?k=iphone+17+256gb", "offer_text": "Flat Rs 4,000 instant discount on HDFC Bank Credit Cards on a minimum spend of Rs 49,999. Maximum discount Rs 4,000. Cannot be clubbed with other offers. Valid till 31 Dec 2026."},
+    {"id": "flp-a1", "product_id": "iphone17-256", "retailer": "Flipkart", "listed_price": 79500, "url": "https://www.flipkart.com/search?q=iphone+17+256gb", "offer_text": "Apply coupon SAVE10 for extra 10% off (max Rs 1,500) on orders above Rs 15,000. Not applicable on Apple products. Valid till 25 Dec 2026."},
+    {"id": "crm-a1", "product_id": "iphone17-256", "retailer": "Croma", "listed_price": 79900, "url": "https://www.croma.com/searchB?q=iphone%2017", "offer_text": "10% instant discount up to Rs 2,000 on SBI Credit Card transactions of Rs 10,000 or more. Minimum spend Rs 10,000. Cannot be clubbed with other offers."},
+    {"id": "rdg-a1", "product_id": "iphone17-256", "retailer": "Reliance Digital", "listed_price": 80400, "url": "https://www.reliancedigital.in/search?q=iphone%2017", "offer_text": "Use voucher code RD500 to get Rs 500 off on a minimum spend of Rs 4,000. Can be clubbed with bank offers. Valid till 20 Dec 2026."},
+    {"id": "pay-a1", "product_id": "iphone17-256", "retailer": "Paytm", "listed_price": 79900, "url": "https://paytm.com/shop/search?q=iphone%2017", "offer_text": "5% cashback up to Rs 750 in Paytm Wallet on purchases paid via Paytm UPI. Minimum spend Rs 1,000. Cashback is credited after purchase and is not an instant discount."},
+
+    {"id": "amz-b1", "product_id": "sony-xm5", "retailer": "Amazon", "listed_price": 26990, "url": "https://www.amazon.in/s?k=sony+wh-1000xm5", "offer_text": "10% instant discount up to Rs 1,500 on ICICI Bank Credit Cards. Minimum spend Rs 5,000. Cannot be clubbed with other offers."},
+    {"id": "flp-b1", "product_id": "sony-xm5", "retailer": "Flipkart", "listed_price": 27490, "url": "https://www.flipkart.com/search?q=sony+wh-1000xm5", "offer_text": "Use coupon AUDIO15 to get 15% off up to Rs 2,500 on orders of Rs 10,000 or more. Not applicable on Apple products. Valid till 24 Dec 2026."},
+    {"id": "crm-b1", "product_id": "sony-xm5", "retailer": "Croma", "listed_price": 26490, "url": "https://www.croma.com/searchB?q=sony%20wh-1000xm5", "offer_text": "Rs 1,000 instant discount on HDFC Bank Debit Cards on a minimum spend of Rs 8,000. Cannot be clubbed with other offers."},
+    {"id": "rdg-b1", "product_id": "sony-xm5", "retailer": "Reliance Digital", "listed_price": 27990, "url": "https://www.reliancedigital.in/search?q=sony%20wh-1000xm5", "offer_text": "Exchange bonus up to Rs 1,500 on old headphones. Also get a Rs 500 voucher with code SOUND500 on orders above Rs 5,000. Can be clubbed with bank offers."},
+
+    {"id": "amz-c1", "product_id": "galaxy-s25", "retailer": "Amazon", "listed_price": 69999, "url": "https://www.amazon.in/s?k=samsung+galaxy+s25+256gb", "offer_text": "Rs 3,000 instant discount on SBI Credit Cards on a minimum spend of Rs 40,000. Maximum discount Rs 3,000. Cannot be clubbed with other offers."},
+    {"id": "flp-c1", "product_id": "galaxy-s25", "retailer": "Flipkart", "listed_price": 68999, "url": "https://www.flipkart.com/search?q=galaxy+s25+256gb", "offer_text": "Extra 10% off up to Rs 2,000 with coupon GALAXY10 on orders above Rs 25,000. For new users only. Not applicable on Apple products."},
+    {"id": "crm-c1", "product_id": "galaxy-s25", "retailer": "Croma", "listed_price": 69999, "url": "https://www.croma.com/searchB?q=galaxy%20s25", "offer_text": "8% instant discount up to Rs 2,500 on HDFC Bank Credit Cards with a minimum spend of Rs 10,000. Cannot be clubbed with other offers."},
+    {"id": "pay-c1", "product_id": "galaxy-s25", "retailer": "Paytm", "listed_price": 69490, "url": "https://paytm.com/shop/search?q=galaxy%20s25", "offer_text": "Rs 2,000 instant discount on HDFC Bank Credit Cards (min spend Rs 20,000) plus 5% cashback up to Rs 500 in Paytm Wallet on Paytm UPI payments."},
+
+    {"id": "amz-d1", "product_id": "lg-55-4k", "retailer": "Amazon", "listed_price": 54990, "url": "https://www.amazon.in/s?k=lg+55+inch+4k+smart+tv", "offer_text": "10% instant discount up to Rs 2,500 on SBI Credit Cards on a minimum spend of Rs 20,000. Cannot be clubbed with other offers."},
+    {"id": "flp-d1", "product_id": "lg-55-4k", "retailer": "Flipkart", "listed_price": 52990, "url": "https://www.flipkart.com/search?q=lg+55+inch+4k+tv", "offer_text": "Use coupon TV2000 to get Rs 2,000 off on orders above Rs 30,000. Not applicable on Apple products."},
+    {"id": "crm-d1", "product_id": "lg-55-4k", "retailer": "Croma", "listed_price": 53990, "url": "https://www.croma.com/searchB?q=lg%2055%20inch%204k%20tv", "offer_text": "Rs 1,500 instant discount on ICICI Bank Debit Cards on a minimum spend of Rs 15,000. Cannot be clubbed with other offers."},
+    {"id": "rdg-d1", "product_id": "lg-55-4k", "retailer": "Reliance Digital", "listed_price": 54490, "url": "https://www.reliancedigital.in/search?q=lg%2055%20inch%204k%20tv", "offer_text": "Exchange bonus up to Rs 2,500 on old televisions. Get 5% cashback up to Rs 1,000 in Paytm Wallet on Paytm UPI payments."}
+  ]
+}
