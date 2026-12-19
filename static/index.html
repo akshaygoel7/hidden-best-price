@@ -140,10 +140,10 @@
 const $ = id => document.getElementById(id);
 const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const examples = [
-  ['iPhone 17 256 GB', {init:'q', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'0'}],
-  ['Sony WH-1000XM5 headphones', {init:'q', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'1'}],
-  ['Samsung Galaxy S25 256 GB', {init:'q', bank:'sbi', card:'credit', payment:'any', new_user:'1', exchange:'0'}],
-  ['LG 55 inch 4K smart TV', {init:'q', bank:'none', card:'none', payment:'upi', new_user:'0', exchange:'1'}],
+  ['iPhone 17 256 GB', {init:'iPhone 17 256 GB', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'0'}],
+  ['Sony WH-1000XM5 headphones', {init:'Sony WH-1000XM5 headphones', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'1'}],
+  ['Samsung Galaxy S25 256 GB', {init:'Samsung Galaxy S25 256 GB', bank:'sbi', card:'credit', payment:'any', new_user:'1', exchange:'0'}],
+  ['LG 55 inch 4K smart TV', {init:'LG 55 inch 4K smart TV', bank:'none', card:'none', payment:'upi', new_user:'0', exchange:'1'}],
 ];
 function setCtx(o){ $('q').value=o.init; ['bank','card','payment','new_user','exchange'].forEach(k=>{ if(o[k]!==undefined) $(k).value=o[k]; }); }
 const chips = $('chips');

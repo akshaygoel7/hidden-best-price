@@ -85,7 +85,7 @@ EXTRACT_PROMPT = """You extract a single e-commerce offer from text, for an Indi
 
 Rules:
 - Use ONLY facts stated in the offer text. If a field is not stated use: benefit_value 0, max_benefit 0 (0 means no cap), min_spend 0, bank "", card_type "", payment_method "", exclusions [], new_user_only false, clubbable false, notes "".
-- benefit_type: bank_offer if a bank card is required; coupon if a coupon code is used; voucher if a voucher code; cashback if it is cashback (post-purchase, not an instant discount); exchange_bonus for exchange; instant_discount for a plain instant discount; none if no offer.
+- benefit_type (exactly one primary benefit): exchange_bonus if the text mentions an exchange bonus (even when a voucher or cashback is also mentioned); otherwise bank_offer if a bank card is required; coupon if a coupon code is used; voucher if a voucher code; cashback if it is cashback (post-purchase, not an instant discount); exchange_bonus for exchange; instant_discount for a plain instant discount; none if no offer.
 - benefit_unit: "percent" for a percentage (benefit_value 10 for 10%), "amount" for a rupee figure (benefit_value 4000 for Rs 4,000).
 - max_benefit = cap in rupees when stated, else 0.
 - bank = bank name if a specific bank is required, else "".

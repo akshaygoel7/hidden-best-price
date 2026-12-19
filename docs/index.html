@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Best Price — real best deal, not just the lowest listed price</title>
+<style>
+  :root { --bg:#0b1020; --card:#141a2e; --card2:#1b2340; --ink:#e8ecf8; --dim:#9aa6c4; --acc:#5b8cff; --good:#1fbf75; --warn:#f5a623; --bad:#ff5c6c; --line:#26304f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: radial-gradient(1200px 600px at 20% -10%, #1c2a5a 0%, var(--bg) 55%); color: var(--ink); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom: 18px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #5b8cff, #a05bff); display:grid; place-items:center; font-weight:800; font-size:20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.2px; }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.g { background: rgba(31,191,117,.15); color: var(--good); border:1px solid rgba(31,191,117,.35); }
+  .badge.w { background: rgba(245,166,35,.15); color: var(--warn); border:1px solid rgba(245,166,35,.35); }
+  .badge.b { background: rgba(91,140,255,.15); color: var(--acc); border:1px solid rgba(91,140,255,.35); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 14px; }
+  .row { display:flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display:block; font-size: 11px; color: var(--dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+  input[type=text], select, textarea { background: var(--card2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: var(--acc); }
+  #q { flex: 1 1 320px; font-size: 15px; }
+  button { background: linear-gradient(135deg, #5b8cff, #7a5cff); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.ghost { background: var(--card2); border: 1px solid var(--line); font-weight: 500; }
+  .chips { display:flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--dim); cursor: pointer; }
+  .chip:hover { color: var(--ink); border-color: var(--acc); }
+  .meta { color: var(--dim); font-size: 12.5px; margin-top: 10px; }
+  .headline { font-size: 17px; font-weight: 650; margin: 14px 0 4px; }
+  .cards { display: grid; gap: 12px; margin-top: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card.win { border-color: rgba(31,191,117,.6); box-shadow: 0 0 0 1px rgba(31,191,117,.25) inset, 0 8px 30px rgba(31,191,117,.08); }
+  .card.no { opacity: .78; }
+  .ctop { display:flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .ret { font-size: 16px; font-weight: 700; }
+  .price { font-size: 22px; font-weight: 800; }
+  .strike { color: var(--dim); text-decoration: line-through; font-size: 13px; margin-left: 6px; font-weight: 400; }
+  .save { color: var(--good); font-weight: 600; font-size: 13px; }
+  .offer { margin-top: 10px; font-size: 13.5px; color: var(--ink); }
+  .steps { margin: 8px 0 0; padding-left: 18px; color: var(--dim); font-size: 12.5px; line-height: 1.55; }
+  .reasons { margin: 8px 0 0; padding-left: 18px; color: var(--bad); font-size: 12.5px; line-height: 1.55; }
+  .fine { color: var(--dim); font-size: 11.5px; margin-top: 10px; }
+  a.buy { color: var(--acc); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  pre { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 12px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
+  .foot { color: var(--dim); font-size: 12px; margin-top: 30px; line-height: 1.6; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { color: var(--bad); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel" style="border-color:rgba(245,166,35,.5); margin-top:0; margin-bottom:14px; padding:12px 16px;"><span class="badge w">STATIC DEMO</span> <span class="meta" style="margin-left:8px;">This GitHub Pages snapshot runs the same pricing engine in your browser using Gemini extractions cached at build time. The full backend in the repo calls Gemini 3.5 Flash live for every new offer text.</span></div>
+  <header>
+    <div class="logo">₹</div>
+    <div>
+      <h1>Hidden Best Price</h1>
+      <div class="sub">Find the real best deal — after coupons, bank offers, vouchers &amp; cashback. Gemini reads the fine print; a deterministic engine does the math.</div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="row">
+      <div style="flex:1 1 320px;">
+        <label for="q">What are you buying?</label>
+        <input type="text" id="q" placeholder="e.g. iPhone 17 256 GB black, cheapest with HDFC credit card" value="iPhone 17 256 GB">
+      </div>
+      <div>
+        <label for="bank">Your bank</label>
+        <select id="bank">
+          <option value="none">None</option>
+          <option value="hdfc">HDFC</option>
+          <option value="sbi">SBI</option>
+          <option value="icici">ICICI</option>
+          <option value="axis">Axis</option>
+        </select>
+      </div>
+      <div>
+        <label for="card">Card type</label>
+        <select id="card">
+          <option value="none">None</option>
+          <option value="credit">Credit</option>
+          <option value="debit">Debit</option>
+        </select>
+      </div>
+      <div>
+        <label for="payment">Payment</label>
+        <select id="payment">
+          <option value="any">Any</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="wallet">Wallet</option>
+        </select>
+      </div>
+      <div>
+        <label for="new_user">New user?</label>
+        <select id="new_user">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div>
+        <label for="exchange">Exchange?</label>
+        <select id="exchange">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <button id="go">Find best price</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:650; font-size:15px;">Offer Lab — Gemini structured extraction</div>
+        <div class="meta" style="margin-top:2px;">Paste any messy offer text. Gemini returns schema-validated conditions; anything it cannot read is left zero/empty, never invented.</div>
+      </div>
+    </div>
+    <textarea id="labtext" rows="3" style="width:100%; margin-top:10px;" placeholder="e.g. Get 10% instant discount up to Rs 2500 on SBI Credit Cards on minimum spend of Rs 20000. Not applicable on Apple products. Cannot be clubbed with other offers."></textarea>
+    <div style="margin-top:10px;"><button id="labgo">Extract structured offer</button></div>
+    <div id="labout"></div>
+  </div>
+
+  <div class="foot">
+    <b>How it works:</b> Gemini (gemini-3.5-flash) parses your query and extracts structured offer conditions from unstructured retailer offer text → a deterministic pricing engine checks eligibility against your context, applies caps/min-spend/exclusions, keeps cashback separate from payable-now, and ranks the effective price.<br>
+    Prototype data is a labelled, illustrative sample feed (Amazon, Flipkart, Croma, Reliance Digital, Paytm) — every price is timestamped and marked illustrative until confirmed at checkout. Effective price can vary by account, city and offer T&amp;C.
+  </div>
+</div>
+
+
+<script>
+window.__STATIC__ = true;
+const __E__ = {"products": [{"id": "iphone17-256", "name": "Apple iPhone 17 256 GB (Black)", "category": "smartphone", "aliases": ["iphone 17", "iphone 17 256gb", "iphone17"]}, {"id": "sony-xm5", "name": "Sony WH-1000XM5 Wireless Noise Cancelling Headphones", "category": "headphones", "aliases": ["sony wh-1000xm5", "sony xm5", "wh1000xm5"]}, {"id": "galaxy-s25", "name": "Samsung Galaxy S25 256 GB (Navy)", "category": "smartphone", "aliases": ["samsung galaxy s25", "galaxy s25", "s25 256gb"]}, {"id": "lg-55-4k", "name": "LG 55 Inch 4K Ultra HD Smart LED TV", "category": "television", "aliases": ["lg 55 tv", "lg 55 inch 4k tv", "lg 4k smart tv"]}], "offers": [{"id": "amz-a1", "product_id": "iphone17-256", "retailer": "Amazon", "listed_price": 79900, "url": "https://www.amazon.in/s?k=iphone+17+256gb", "offer_text": "Flat Rs 4,000 instant discount on HDFC Bank Credit Cards on a minimum spend of Rs 49,999. Maximum discount Rs 4,000. Cannot be clubbed with other offers. Valid till 31 Dec 2026."}, {"id": "flp-a1", "product_id": "iphone17-256", "retailer": "Flipkart", "listed_price": 79500, "url": "https://www.flipkart.com/search?q=iphone+17+256gb", "offer_text": "Apply coupon SAVE10 for extra 10% off (max Rs 1,500) on orders above Rs 15,000. Not applicable on Apple products. Valid till 25 Dec 2026."}, {"id": "crm-a1", "product_id": "iphone17-256", "retailer": "Croma", "listed_price": 79900, "url": "https://www.croma.com/searchB?q=iphone%2017", "offer_text": "10% instant discount up to Rs 2,000 on SBI Credit Card transactions of Rs 10,000 or more. Minimum spend Rs 10,000. Cannot be clubbed with other offers."}, {"id": "rdg-a1", "product_id": "iphone17-256", "retailer": "Reliance Digital", "listed_price": 80400, "url": "https://www.reliancedigital.in/search?q=iphone%2017", "offer_text": "Use voucher code RD500 to get Rs 500 off on a minimum spend of Rs 4,000. Can be clubbed with bank offers. Valid till 20 Dec 2026."}, {"id": "pay-a1", "product_id": "iphone17-256", "retailer": "Paytm", "listed_price": 79900, "url": "https://paytm.com/shop/search?q=iphone%2017", "offer_text": "5% cashback up to Rs 750 in Paytm Wallet on purchases paid via Paytm UPI. Minimum spend Rs 1,000. Cashback is credited after purchase and is not an instant discount."}, {"id": "amz-b1", "product_id": "sony-xm5", "retailer": "Amazon", "listed_price": 26990, "url": "https://www.amazon.in/s?k=sony+wh-1000xm5", "offer_text": "10% instant discount up to Rs 1,500 on ICICI Bank Credit Cards. Minimum spend Rs 5,000. Cannot be clubbed with other offers."}, {"id": "flp-b1", "product_id": "sony-xm5", "retailer": "Flipkart", "listed_price": 27490, "url": "https://www.flipkart.com/search?q=sony+wh-1000xm5", "offer_text": "Use coupon AUDIO15 to get 15% off up to Rs 2,500 on orders of Rs 10,000 or more. Not applicable on Apple products. Valid till 24 Dec 2026."}, {"id": "crm-b1", "product_id": "sony-xm5", "retailer": "Croma", "listed_price": 26490, "url": "https://www.croma.com/searchB?q=sony%20wh-1000xm5", "offer_text": "Rs 1,000 instant discount on HDFC Bank Debit Cards on a minimum spend of Rs 8,000. Cannot be clubbed with other offers."}, {"id": "rdg-b1", "product_id": "sony-xm5", "retailer": "Reliance Digital", "listed_price": 27990, "url": "https://www.reliancedigital.in/search?q=sony%20wh-1000xm5", "offer_text": "Exchange bonus up to Rs 1,500 on old headphones. Also get a Rs 500 voucher with code SOUND500 on orders above Rs 5,000. Can be clubbed with bank offers."}, {"id": "amz-c1", "product_id": "galaxy-s25", "retailer": "Amazon", "listed_price": 69999, "url": "https://www.amazon.in/s?k=samsung+galaxy+s25+256gb", "offer_text": "Rs 3,000 instant discount on SBI Credit Cards on a minimum spend of Rs 40,000. Maximum discount Rs 3,000. Cannot be clubbed with other offers."}, {"id": "flp-c1", "product_id": "galaxy-s25", "retailer": "Flipkart", "listed_price": 68999, "url": "https://www.flipkart.com/search?q=galaxy+s25+256gb", "offer_text": "Extra 10% off up to Rs 2,000 with coupon GALAXY10 on orders above Rs 25,000. For new users only. Not applicable on Apple products."}, {"id": "crm-c1", "product_id": "galaxy-s25", "retailer": "Croma", "listed_price": 69999, "url": "https://www.croma.com/searchB?q=galaxy%20s25", "offer_text": "8% instant discount up to Rs 2,500 on HDFC Bank Credit Cards with a minimum spend of Rs 10,000. Cannot be clubbed with other offers."}, {"id": "pay-c1", "product_id": "galaxy-s25", "retailer": "Paytm", "listed_price": 69490, "url": "https://paytm.com/shop/search?q=galaxy%20s25", "offer_text": "Rs 2,000 instant discount on HDFC Bank Credit Cards (min spend Rs 20,000) plus 5% cashback up to Rs 500 in Paytm Wallet on Paytm UPI payments."}, {"id": "amz-d1", "product_id": "lg-55-4k", "retailer": "Amazon", "listed_price": 54990, "url": "https://www.amazon.in/s?k=lg+55+inch+4k+smart+tv", "offer_text": "10% instant discount up to Rs 2,500 on SBI Credit Cards on a minimum spend of Rs 20,000. Cannot be clubbed with other offers."}, {"id": "flp-d1", "product_id": "lg-55-4k", "retailer": "Flipkart", "listed_price": 52990, "url": "https://www.flipkart.com/search?q=lg+55+inch+4k+tv", "offer_text": "Use coupon TV2000 to get Rs 2,000 off on orders above Rs 30,000. Not applicable on Apple products."}, {"id": "crm-d1", "product_id": "lg-55-4k", "retailer": "Croma", "listed_price": 53990, "url": "https://www.croma.com/searchB?q=lg%2055%20inch%204k%20tv", "offer_text": "Rs 1,500 instant discount on ICICI Bank Debit Cards on a minimum spend of Rs 15,000. Cannot be clubbed with other offers."}, {"id": "rdg-d1", "product_id": "lg-55-4k", "retailer": "Reliance Digital", "listed_price": 54490, "url": "https://www.reliancedigital.in/search?q=lg%2055%20inch%204k%20tv", "offer_text": "Exchange bonus up to Rs 2,500 on old televisions. Get 5% cashback up to Rs 1,000 in Paytm Wallet on Paytm UPI payments."}], "extract_by_offer": {"amz-a1": {"benefit_type": "bank_offer", "benefit_value": 4000, "benefit_unit": "amount", "max_benefit": 4000, "min_spend": 49999, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "31 Dec 2026", "confidence": "high", "notes": ""}, "flp-a1": {"benefit_type": "coupon", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 1500, "min_spend": 15000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "25 Dec 2026", "confidence": "high", "notes": ""}, "crm-a1": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2000, "min_spend": 10000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "rdg-a1": {"benefit_type": "voucher", "benefit_value": 500, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 4000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": true, "valid_until": "20 Dec 2026", "confidence": "high", "notes": ""}, "pay-a1": {"benefit_type": "cashback", "benefit_value": 5, "benefit_unit": "percent", "max_benefit": 750, "min_spend": 1000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "upi", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "amz-b1": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 1500, "min_spend": 5000, "bank": "ICICI Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "flp-b1": {"benefit_type": "coupon", "benefit_value": 15, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 10000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "24 Dec 2026", "confidence": "high", "notes": ""}, "crm-b1": {"benefit_type": "bank_offer", "benefit_value": 1000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 8000, "bank": "HDFC Bank", "card_type": "debit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "rdg-b1": {"benefit_type": "exchange_bonus", "benefit_value": 1500, "benefit_unit": "amount", "max_benefit": 1500, "min_spend": 0, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": true, "valid_until": "", "confidence": "high", "notes": ""}, "amz-c1": {"benefit_type": "bank_offer", "benefit_value": 3000, "benefit_unit": "amount", "max_benefit": 3000, "min_spend": 40000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "flp-c1": {"benefit_type": "coupon", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2000, "min_spend": 25000, "bank": "", "card_type": "", "new_user_only": true, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "crm-c1": {"benefit_type": "bank_offer", "benefit_value": 8, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 10000, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "pay-c1": {"benefit_type": "bank_offer", "benefit_value": 2000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 20000, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "amz-d1": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 20000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "flp-d1": {"benefit_type": "coupon", "benefit_value": 2000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 30000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "crm-d1": {"benefit_type": "bank_offer", "benefit_value": 1500, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 15000, "bank": "ICICI Bank", "card_type": "debit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "rdg-d1": {"benefit_type": "exchange_bonus", "benefit_value": 2500, "benefit_unit": "amount", "max_benefit": 2500, "min_spend": 0, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}}, "extract_by_text": {"Flat Rs 4,000 instant discount on HDFC Bank Credit Cards on a minimum spend of Rs 49,999. Maximum discount Rs 4,000. Cannot be clubbed with other offers. Valid till 31 Dec 2026.": {"benefit_type": "bank_offer", "benefit_value": 4000, "benefit_unit": "amount", "max_benefit": 4000, "min_spend": 49999, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "31 Dec 2026", "confidence": "high", "notes": ""}, "Apply coupon SAVE10 for extra 10% off (max Rs 1,500) on orders above Rs 15,000. Not applicable on Apple products. Valid till 25 Dec 2026.": {"benefit_type": "coupon", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 1500, "min_spend": 15000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "25 Dec 2026", "confidence": "high", "notes": ""}, "10% instant discount up to Rs 2,000 on SBI Credit Card transactions of Rs 10,000 or more. Minimum spend Rs 10,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2000, "min_spend": 10000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Use voucher code RD500 to get Rs 500 off on a minimum spend of Rs 4,000. Can be clubbed with bank offers. Valid till 20 Dec 2026.": {"benefit_type": "voucher", "benefit_value": 500, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 4000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": true, "valid_until": "20 Dec 2026", "confidence": "high", "notes": ""}, "5% cashback up to Rs 750 in Paytm Wallet on purchases paid via Paytm UPI. Minimum spend Rs 1,000. Cashback is credited after purchase and is not an instant discount.": {"benefit_type": "cashback", "benefit_value": 5, "benefit_unit": "percent", "max_benefit": 750, "min_spend": 1000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "upi", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "10% instant discount up to Rs 1,500 on ICICI Bank Credit Cards. Minimum spend Rs 5,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 1500, "min_spend": 5000, "bank": "ICICI Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Use coupon AUDIO15 to get 15% off up to Rs 2,500 on orders of Rs 10,000 or more. Not applicable on Apple products. Valid till 24 Dec 2026.": {"benefit_type": "coupon", "benefit_value": 15, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 10000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "24 Dec 2026", "confidence": "high", "notes": ""}, "Rs 1,000 instant discount on HDFC Bank Debit Cards on a minimum spend of Rs 8,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 1000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 8000, "bank": "HDFC Bank", "card_type": "debit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Exchange bonus up to Rs 1,500 on old headphones. Also get a Rs 500 voucher with code SOUND500 on orders above Rs 5,000. Can be clubbed with bank offers.": {"benefit_type": "exchange_bonus", "benefit_value": 1500, "benefit_unit": "amount", "max_benefit": 1500, "min_spend": 0, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": true, "valid_until": "", "confidence": "high", "notes": ""}, "Rs 3,000 instant discount on SBI Credit Cards on a minimum spend of Rs 40,000. Maximum discount Rs 3,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 3000, "benefit_unit": "amount", "max_benefit": 3000, "min_spend": 40000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Extra 10% off up to Rs 2,000 with coupon GALAXY10 on orders above Rs 25,000. For new users only. Not applicable on Apple products.": {"benefit_type": "coupon", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2000, "min_spend": 25000, "bank": "", "card_type": "", "new_user_only": true, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "8% instant discount up to Rs 2,500 on HDFC Bank Credit Cards with a minimum spend of Rs 10,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 8, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 10000, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Rs 2,000 instant discount on HDFC Bank Credit Cards (min spend Rs 20,000) plus 5% cashback up to Rs 500 in Paytm Wallet on Paytm UPI payments.": {"benefit_type": "bank_offer", "benefit_value": 2000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 20000, "bank": "HDFC Bank", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "10% instant discount up to Rs 2,500 on SBI Credit Cards on a minimum spend of Rs 20,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 10, "benefit_unit": "percent", "max_benefit": 2500, "min_spend": 20000, "bank": "SBI", "card_type": "credit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Use coupon TV2000 to get Rs 2,000 off on orders above Rs 30,000. Not applicable on Apple products.": {"benefit_type": "coupon", "benefit_value": 2000, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 30000, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": ["Apple products"], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Rs 1,500 instant discount on ICICI Bank Debit Cards on a minimum spend of Rs 15,000. Cannot be clubbed with other offers.": {"benefit_type": "bank_offer", "benefit_value": 1500, "benefit_unit": "amount", "max_benefit": 0, "min_spend": 15000, "bank": "ICICI Bank", "card_type": "debit", "new_user_only": false, "payment_method": "card", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}, "Exchange bonus up to Rs 2,500 on old televisions. Get 5% cashback up to Rs 1,000 in Paytm Wallet on Paytm UPI payments.": {"benefit_type": "exchange_bonus", "benefit_value": 2500, "benefit_unit": "amount", "max_benefit": 2500, "min_spend": 0, "bank": "", "card_type": "", "new_user_only": false, "payment_method": "", "exclusions": [], "clubbable": false, "valid_until": "", "confidence": "high", "notes": ""}}, "model": "gemini-3.5-flash"};
+
+function _norm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function _exclHits(exclusions, productName){
+  const pn = _norm(productName);
+  const stop = new Set(['products','product','orders','order','applicable','valid','items']);
+  const hits = [];
+  for(const e of (exclusions||[])){
+    const toks = _norm(e).split(/[^a-z0-9]+/).filter(w=>w.length>3 && !stop.has(w));
+    if(toks.length && toks.some(t=>pn.includes(t))) hits.push(e);
+  }
+  return hits;
+}
+function _summ(o, item){
+  const bt = _norm(o.benefit_type), v = Number(o.benefit_value||0), unit = _norm(o.benefit_unit), cap = Number(o.max_benefit||0);
+  let amt = unit==='percent' ? (v+'%') : ('₹'+Math.round(v).toLocaleString('en-IN'));
+  if(cap) amt += ' (max ₹'+Math.round(cap).toLocaleString('en-IN')+')';
+  const bits=[];
+  if(bt==='bank_offer') bits.push(((o.bank||'?')+' '+(o.card_type||'')+' card offer: '+amt+' instant discount').replace(/\s+/g,' '));
+  else if(bt==='coupon') bits.push('Coupon: '+amt+' off');
+  else if(bt==='voucher') bits.push('Voucher: '+amt+' off');
+  else if(bt==='cashback') bits.push('Cashback '+amt+' (post-purchase, not instant)');
+  else if(bt==='exchange_bonus') bits.push('Exchange bonus '+amt);
+  else if(bt==='instant_discount') bits.push('Instant discount '+amt);
+  else bits.push('No offer');
+  if(o.min_spend) bits.push('min spend ₹'+Math.round(Number(o.min_spend)).toLocaleString('en-IN'));
+  if(o.new_user_only) bits.push('new users only');
+  if(o.exclusions && o.exclusions.length) bits.push('excludes '+o.exclusions.join(', '));
+  if(o.clubbable) bits.push('clubbable');
+  else if(bt!=='cashback' && bt!=='none') bits.push('not clubbable');
+  return item.retailer+': '+bits.join('; ');
+}
+function evaluateOffer(offer, item, product, ctx){
+  const price = Number(item.listed_price);
+  const checks=[]; const chk=(n,ok,d)=>{checks.push({check:n, ok:!!ok, detail:d});};
+  const btype=_norm(offer.benefit_type)||'none';
+  const val=Number(offer.benefit_value||0), unit=_norm(offer.benefit_unit)||'amount', cap=Number(offer.max_benefit||0), minSpend=Number(offer.min_spend||0);
+  const bank=_norm(offer.bank), card=_norm(offer.card_type), pay=_norm(offer.payment_method);
+  const newOnly=!!offer.new_user_only, exclusions=offer.exclusions||[];
+  let eligible=true; const reasons=[];
+  if(btype==='none'||val<=0){ eligible=false; reasons.push('No parseable numeric offer in the listing text'); }
+  if(minSpend && price<minSpend){ eligible=false; reasons.push('Cart ₹'+Math.round(price).toLocaleString('en-IN')+' is below the minimum spend ₹'+Math.round(minSpend).toLocaleString('en-IN')); }
+  chk('minimum spend', !(minSpend && price<minSpend), minSpend?('₹'+Math.round(minSpend).toLocaleString('en-IN')+' required'):'no minimum spend');
+  const hits=_exclHits(exclusions, product.name);
+  chk('exclusions', hits.length===0, hits.length?('excluded: '+hits.join(', ')):'no exclusion applies');
+  if(hits.length){ eligible=false; reasons.push('Excluded for this product: '+hits.join(', ')); }
+  if(bank){
+    const ebank=_norm(bank.replace(/\bbank\b/g,' ')), ubank=_norm(ctx.bank);
+    const bankOk=!!ubank && ubank!=='none' && (ebank===ubank||ubank.includes(ebank)||ebank.includes(ubank));
+    chk('bank', bankOk, 'requires '+ebank.toUpperCase()+' card');
+    if(!bankOk){ eligible=false; reasons.push('Needs a '+ebank.toUpperCase()+' bank card (you selected: '+(ctx.bank||'none')+')'); }
+  }
+  if(card==='credit'||card==='debit'){
+    const cardOk=_norm(ctx.card)===card; chk('card type', cardOk, 'requires '+card+' card');
+    if(!cardOk){ eligible=false; reasons.push('Needs a '+card+' card (you selected: '+(ctx.card||'none')+')'); }
+  }
+  if(btype==='bank_offer' && _norm(ctx.card)==='none'){ eligible=false; reasons.push('Bank offers need a bank card in your context'); }
+  if(newOnly){ const ok=!!ctx.new_user; chk('new user', ok, 'new users / first order only'); if(!ok){eligible=false; reasons.push('New-user-only offer');} }
+  if(pay==='upi'||pay==='wallet'||pay==='card'){
+    const ok=_norm(ctx.payment)==='any' || _norm(ctx.payment)===pay || (pay==='wallet' && _norm(ctx.payment)==='paytm_wallet');
+    chk('payment method', ok, 'requires '+pay);
+    if(!ok){ eligible=false; reasons.push('Needs payment via '+pay.toUpperCase()+' (you selected: '+(ctx.payment||'any')+')'); }
+  }
+  if(btype==='exchange_bonus'){ const ok=!!ctx.exchange; chk('exchange', ok, 'exchange bonus needs an old device'); if(!ok){eligible=false; reasons.push("Exchange bonus needs an exchange device (toggle 'Exchange' on)");} }
+  let benefit=0, cashback=0; const steps=[];
+  if(eligible && btype!=='cashback'){
+    if(unit==='percent'){ const raw=price*val/100; benefit=(cap>0)?Math.min(raw,cap):raw; steps.push(val+'% of ₹'+Math.round(price).toLocaleString('en-IN')+' = ₹'+Math.round(raw).toLocaleString('en-IN')+(cap>0&&raw>cap?', capped at ₹'+Math.round(cap).toLocaleString('en-IN'):'')); }
+    else { benefit=val; steps.push('Flat discount ₹'+Math.round(val).toLocaleString('en-IN')); }
+    benefit=Math.min(benefit, price);
+  }
+  if(eligible && btype==='cashback'){
+    if(unit==='percent'){ const raw=price*val/100; cashback=(cap>0)?Math.min(raw,cap):raw; steps.push('Cashback '+val+'% of ₹'+Math.round(price).toLocaleString('en-IN')+' = ₹'+Math.round(raw).toLocaleString('en-IN')+(cap>0&&raw>cap?', capped at ₹'+Math.round(cap).toLocaleString('en-IN'):'')); }
+    else { cashback=val; steps.push('Cashback ₹'+Math.round(val).toLocaleString('en-IN')); }
+    cashback=Math.min(cashback, price);
+  }
+  let payable=price-benefit, effective=payable-cashback;
+  if(!eligible){ payable=price; effective=price; benefit=0; cashback=0; }
+  return {offer_id:item.id, retailer:item.retailer, url:item.url, listed_price:price, payable_now:payable, instant_discount:benefit, cashback:cashback, effective_price:effective, total_saving:price-effective, eligible:eligible, benefit_type:btype, structured_offer:offer, checks:checks, reasons_not_applied:reasons, breakdown:eligible?steps:[], confidence:offer.confidence||'low', valid_until:offer.valid_until||'', summary:_summ(offer,item), source_updated:item.source_updated||'sample feed (illustrative)'};
+}
+function parseQueryLocal(q){
+  const t=_norm(q);
+  let category='other';
+  if(/iphone|galaxy|samsung|phone|smartphone/.test(t)) category='smartphone';
+  else if(/headphone|xm5|sony|audio|earbud/.test(t)) category='headphones';
+  else if(/\btv\b|television|led|lcd/.test(t)) category='television';
+  return {product:q, keywords:t.split(/\s+/).filter(Boolean), category:category, confidence:'high'};
+}
+function matchProductLocal(parsed){
+  const stop=new Set(['the','and','for','with','price','best','latest']);
+  const q=new Set();
+  [parsed.product, ...(parsed.keywords||[]), parsed.category].forEach(src=>{ _norm(src).split(/[^a-z0-9]+/).forEach(t=>{ if(t.length>2 && !stop.has(t)) q.add(t); }); });
+  let best=null, bestScore=-1;
+  for(const p of __E__.products){
+    const toks=new Set();
+    [p.name, p.category, ...(p.aliases||[])].forEach(src=>{ _norm(src).split(/[^a-z0-9]+/).forEach(t=>{ if(t.length>2) toks.add(t); }); });
+    let score=0; q.forEach(t=>{ if(toks.has(t)) score++; });
+    if(score>bestScore){ best=p; bestScore=score; }
+  }
+  return {product:best, score:bestScore};
+}
+function localExtract(text){ return __E__.extract_by_text[text] || __E__.extract_by_text[text.trim()] || null; }
+function localSearch(p){
+  const q=p.q, ctx={bank:(p.bank||'none').toLowerCase(), card:(p.card||'none').toLowerCase(), payment:(p.payment||'any').toLowerCase(), new_user:(p.new_user==='1'||p.new_user==='true'), exchange:(p.exchange==='1'||p.exchange==='true')};
+  const parsed=parseQueryLocal(q);
+  const m=matchProductLocal(parsed);
+  const product=m.product;
+  const results=[];
+  for(const item of __E__.offers){
+    if(item.product_id!==product.id) continue;
+    const extracted=__E__.extract_by_offer[item.id];
+    if(!extracted) continue;
+    const ev=evaluateOffer(extracted, item, product, ctx);
+    ev.raw_offer_text=item.offer_text;
+    results.push(ev);
+  }
+  results.sort((a,b)=>((a.eligible?0:1)-(b.eligible?0:1)) || (a.payable_now-b.payable_now) || (a.effective_price-b.effective_price));
+  const winner=results.length && results[0].eligible ? results[0].offer_id : null;
+  results.forEach(r=>{ r.is_winner=(r.offer_id===winner); });
+  const highest=Math.max(0, ...results.map(r=>r.listed_price));
+  const best=results[0]||null;
+  const headline=(best && best.eligible) ? (best.retailer+' is ₹'+Math.round(highest-best.effective_price).toLocaleString('en-IN')+' cheaper than the highest listed price after eligible offers') : 'No eligible offer found for this context';
+  return {query:q, parsed_query:parsed, matched_product:{id:product.id, name:product.name, match_score:m.score}, context:ctx, results:results, winner_offer_id:winner, headline:headline, generated_at:new Date().toISOString().slice(0,19)+'Z', model:__E__.model+ ' (static snapshot)'};
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const examples = [
+  ['iPhone 17 256 GB', {init:'iPhone 17 256 GB', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'0'}],
+  ['Sony WH-1000XM5 headphones', {init:'Sony WH-1000XM5 headphones', bank:'hdfc', card:'credit', payment:'card', new_user:'0', exchange:'1'}],
+  ['Samsung Galaxy S25 256 GB', {init:'Samsung Galaxy S25 256 GB', bank:'sbi', card:'credit', payment:'any', new_user:'1', exchange:'0'}],
+  ['LG 55 inch 4K smart TV', {init:'LG 55 inch 4K smart TV', bank:'none', card:'none', payment:'upi', new_user:'0', exchange:'1'}],
+];
+function setCtx(o){ $('q').value=o.init; ['bank','card','payment','new_user','exchange'].forEach(k=>{ if(o[k]!==undefined) $(k).value=o[k]; }); }
+const chips = $('chips');
+examples.forEach(([label, ctx]) => {
+  const c = document.createElement('span'); c.className='chip'; c.textContent = label;
+  c.onclick = () => { setCtx(ctx); runSearch(); };
+  chips.appendChild(c);
+});
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+async function runSearch(){
+  const q = $('q').value.trim();
+  if(!q) return;
+  $('go').disabled = true; $('go').innerHTML = '<span class="spinner"></span>Reading offers…';
+  $('out').innerHTML = '<div class="panel"><div class="meta"><span class="spinner"></span>Gemini is understanding your query and reading offer fine print…</div></div>';
+  const p = new URLSearchParams({ q, bank: $('bank').value, card: $('card').value, payment: $('payment').value, new_user: $('new_user').value, exchange: $('exchange').value });
+  try {
+    if(window.__STATIC__){ render(localSearch(Object.fromEntries(p))); return; }
+    const r = await fetch('/api/search?' + p.toString());
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    render(d);
+  } catch(e) {
+    $('out').innerHTML = '<div class="panel"><div class="err">Could not search: ' + esc(e.message) + '</div></div>';
+  } finally {
+    $('go').disabled = false; $('go').textContent = 'Find best price';
+  }
+}
+
+function render(d){
+  const ctx = d.context;
+  $('meta').innerHTML = `Matched: <b>${esc(d.matched_product.name)}</b> · query confidence: ${esc(d.parsed_query.confidence || 'n/a')} · context: bank=${esc(ctx.bank)} card=${esc(ctx.card)} payment=${esc(ctx.payment)} new_user=${ctx.new_user?'yes':'no'} exchange=${ctx.exchange?'yes':'no'} · <span class="badge b">${esc(d.model)}</span>`;
+  let html = `<div class="headline">${esc(d.headline)}</div>`;
+  html += `<div class="meta">Generated ${esc(d.generated_at)} · sample feed, illustrative prices</div><div class="cards">`;
+  for(const r of d.results){
+    const cls = r.is_winner ? 'card win' : (r.eligible ? 'card' : 'card no');
+    const badge = r.is_winner ? '<span class="badge g">BEST EFFECTIVE PRICE</span>' : (r.eligible ? '<span class="badge b">ELIGIBLE</span>' : '<span class="badge w">NOT APPLICABLE</span>');
+    html += `<div class="${cls}">
+      <div class="ctop">
+        <div><span class="ret">${esc(r.retailer)}</span> &nbsp; ${badge}</div>
+        <div><span class="price">${fmt(r.effective_price)}</span><span class="strike">${fmt(r.listed_price)}</span></div>
+      </div>
+      <div class="offer"><b>${esc(r.summary)}</b></div>`;
+    if(r.eligible){
+      html += `<div class="save" style="margin-top:6px;">You pay now ${fmt(r.payable_now)}${r.cashback ? ` · plus ${fmt(r.cashback)} cashback later` : ''} · total saving ${fmt(r.total_saving)}</div>`;
+      if(r.breakdown.length) html += `<ul class="steps">${r.breakdown.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    } else {
+      html += `<ul class="reasons">${r.reasons_not_applied.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    }
+    const okChecks = r.checks.map(c => `<span style="color:${c.ok?'var(--good)':'var(--bad)'}">${c.ok?'✓':'✗'} ${esc(c.check)}</span>`).join(' · ');
+    html += `<div class="fine">${okChecks}<br>Confidence: ${esc(r.confidence)}${r.valid_until ? ' · valid until ' + esc(r.valid_until) : ''} · source: ${esc(r.source_updated)} · <a class="buy" href="${esc(r.url)}" target="_blank" rel="noopener">Go to ${esc(r.retailer)} ↗</a></div>
+      <div class="fine">Original offer text: “${esc(r.raw_offer_text)}”</div>
+    </div>`;
+  }
+  html += '</div>';
+  $('out').innerHTML = html;
+}
+
+$('go').onclick = runSearch;
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter') runSearch(); });
+
+$('labgo').onclick = async () => {
+  const text = $('labtext').value.trim();
+  if(!text) return;
+  $('labgo').disabled = true; $('labgo').innerHTML = '<span class="spinner"></span>Extracting…';
+  $('labout').innerHTML = '';
+  try {
+    let d;
+    if(window.__STATIC__){
+      const hit = localExtract(text);
+      if(!hit) throw new Error('Static demo: this text is not in the pre-extracted cache. Run the local server (python3 app.py) for live Gemini extraction.');
+      d = {extraction: hit};
+    } else {
+      const r = await fetch('/api/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
+      d = await r.json();
+      if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    }
+    $('labout').innerHTML = '<div class="grid2">' + Object.entries(d.extraction).map(([k,v]) =>
+      `<div style="background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;"><div style="font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;">${esc(k)}</div><div style="font-size:14px;margin-top:3px;">${esc(Array.isArray(v)? (v.length?v.join(', '):'—') : (v === '' || v === 0 || v === false ? '—' : v))}</div></div>`).join('') + '</div>'
+      + '<pre>' + esc(JSON.stringify(d.extraction, null, 2)) + '</pre>';
+  } catch(e) {
+    $('labout').innerHTML = '<div class="err">Extraction failed: ' + esc(e.message) + '</div>';
+  } finally {
+    $('labgo').disabled = false; $('labgo').textContent = 'Extract structured offer';
+  }
+};
+
+setCtx(examples[0][1]);
+</script>
+</body>
+</html>
