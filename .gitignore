@@ -1,13 +1,8 @@
-# secrets — NEVER commit
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
 .gemini_api_key
 *.key
 .env
 .env.*
-
-# local artifacts
-__pycache__/
-*.pyc
-.DS_Store
-demo/*.mp4
-demo/*.webm
-demo/*.mov
