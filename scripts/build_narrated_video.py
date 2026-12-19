@@ -91,17 +91,17 @@ def main():
         chapters.append({"title": title, "img": str(img), "wav": str(wav), "dur": cdu, "speech": adur, "text": text})
         timeline += cdu
 
-    # ---- silent slideshow video ----
-    listfile = WORK / "imgs.txt"
-    lines = []
-    for c in chapters:
-        lines.append(f"file '{c['img']}'\nduration {c['dur']:.3f}")
-    lines.append(f"file '{chapters[-1]['img']}'")
-    listfile.write_text("\n".join(lines) + "\n")
+    # ---- silent slideshow video (exact per-chapter durations via looped image inputs) ----
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    fc = []
+    for i, c in enumerate(chapters):
+        cmd += ["-loop", "1", "-framerate", "12", "-t", f"{c['dur']:.3f}", "-i", c["img"]]
+        fc.append(f"[{i}:v]scale=1200:860,format=yuv420p,setsar=1[v{i}]")
+    fc.append("".join(f"[v{i}]" for i in range(len(chapters))) + f"concat=n={len(chapters)}:v=1:a=0[v]")
     silent = WORK / "silent.mp4"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listfile),
-         "-vf", "fps=30,scale=1200:860:flags=lanczos,format=yuv420p",
-         "-c:v", "libx264", "-preset", "fast", "-crf", "22", str(silent)])
+    cmd += ["-filter_complex", ";".join(fc), "-map", "[v]", "-r", "12",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "30", "-pix_fmt", "yuv420p", str(silent)]
+    run(cmd)
 
     # ---- concatenated narration audio ----
     audio = WORK / "audio.wav"
@@ -119,7 +119,7 @@ def main():
     # ---- mux ----
     out = demo / "demo.mp4"
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(audio), "-i", str(srtpath),
-         "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+         "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-ar", "22050",
          "-c:s", "mov_text", "-metadata:s:a:0", "language=eng", "-metadata:s:s:0", "language=eng",
          "-metadata", "title=Hidden Best Price — narrated demo", "-movflags", "+faststart", str(out)])
 

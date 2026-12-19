@@ -1,6 +1,6 @@
 # Hidden Best Price — demo video transcript
 
-Video: `demo/demo.mp4` (357 s, narrated with macOS `Rishi` voice, English subtitles embedded).
+Video: `demo/demo.mp4` (324 s, narrated with macOS `Rishi` voice, English subtitles embedded).
 
 ## 1. Introduction (23s)
 
